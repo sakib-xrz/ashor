@@ -4,7 +4,7 @@ import type { PaymentStatus, RefundReason } from "../../generated/prisma/enums.t
 import { now } from "../../lib/clock.ts";
 import { db, type Tx } from "../../lib/db.ts";
 import { env } from "../../lib/env.ts";
-import { AppError } from "../../lib/errors.ts";
+import { AppError, notFound } from "../../lib/errors.ts";
 import { nextSeatVersion, publishSeats, type SeatChange, type SeatUpdate } from "../../lib/live.ts";
 import { clearExpiredOwners, isTaken, lockBooking, seatsWithOwners } from "../seats/seat-store.ts";
 import { webhookBody, type WebhookBody } from "./payments.validation.ts";
@@ -171,4 +171,13 @@ async function seatUpdate(tx: Tx, eventId: string, ids: string[], status: SeatCh
   if (ids.length === 0) return null;
   const version = await nextSeatVersion(tx, eventId);
   return { type: "seats", eventId, version, changes: ids.map((id) => ({ id, status })) };
+}
+
+export async function gatewayPayment(ref: string, userId: string) {
+  const payment = await db.payment.findFirst({
+    where: { ref, booking: { userId } },
+    select: { ref: true, amountBdt: true, bookingId: true, status: true },
+  });
+  if (!payment) throw notFound("Payment");
+  return payment;
 }

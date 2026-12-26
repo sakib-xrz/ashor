@@ -1,0 +1,23 @@
+{
+  "slug": "chattogram-jazz-night",
+  "name": "Chattogram Jazz Night",
+  "venueName": "Karnaphuli Hall",
+  "startsAt": "2027-02-20T18:30:00+06:00",
+  "timezone": "Asia/Dhaka",
+  "maxSeatsPerBooking": 4,
+  "holdSeconds": 300,
+  "serviceFeeBps": 300,
+  "serviceFeeMin": 3000,
+  "serviceFeeMax": 20000,
+  "vatBps": 500,
+  "refundTiers": [{ "minHoursBefore": 48, "percentBps": 8000 }],
+  "sections": [
+    { "name": "Balcony", "price": 90000, "rows": ["AA", "BB"], "seatsPerRow": 18 },
+    { "name": "Stalls", "price": 180000, "rows": ["CC", "DD", "EE"], "seatsPerRow": 14 },
+    { "name": "Box", "price": 420000, "rows": ["X"], "seatsPerRow": 6 },
+    { "name": "Standing bar", "price": 60000, "rows": ["S"], "seatsPerRow": 20 }
+  ],
+  "promotions": [
+    { "code": "PAIR", "name": "Pair offer", "kind": "BOOKING_PERCENT", "percentBps": 500, "minSeats": 2, "priority": 1 }
+  ]
+}

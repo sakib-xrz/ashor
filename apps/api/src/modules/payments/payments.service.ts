@@ -132,6 +132,7 @@ async function applyEvent(tx: Tx, event: WebhookBody): Promise<Applied> {
     case "CANCELLED":
       return refundInFull("DUPLICATE_PAYMENT", "The booking was already paid by another payment.");
     case "RELEASED":
+      await tx.booking.update({ where: { id: booking.id }, data: { status: "REFUND_DUE" } });
       return refundInFull("HOLD_RELEASED", "The customer gave up the seats before the payment arrived.");
     case "REFUND_DUE":
       return refundInFull("SEATS_SOLD_TO_OTHERS", "The hold had expired and the seats belong to someone else.");

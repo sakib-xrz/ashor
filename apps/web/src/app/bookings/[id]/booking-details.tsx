@@ -29,7 +29,7 @@ import type { Booking } from "@/lib/types";
 /** Money can still be on its way after the hold ended, so an open payment keeps us looking. */
 const isWaiting = (b: Booking) =>
   (b.status === "HELD" && b.payment?.status !== "FAILED") ||
-  (b.status === "EXPIRED" && b.payment?.status === "PENDING") ||
+  ((b.status === "EXPIRED" || b.status === "RELEASED") && b.payment?.status === "PENDING") ||
   (b.status === "PAID" && b.seats.some((s) => !s.cancelledAt && !s.ticketCode));
 
 export function BookingDetails({ bookingId }: { bookingId: string }) {
@@ -56,6 +56,14 @@ function Unpaid({ booking }: { booking: Booking }) {
   const labels = booking.seats.map((s) => s.label).join(", ");
   const again = <Button asChild size="lg"><Link href={`/events/${booking.event.id}`}>Choose other seats</Link></Button>;
 
+  if (booking.refunds.some((refund) => refund.reason === "HOLD_RELEASED")) {
+    return (
+      <Notice title="Full refund due" action={again}>
+        Your payment arrived after you gave up {labels}. We owe you a full refund of{" "}
+        <strong className="text-foreground">{money(booking.refunds.reduce((sum, r) => sum + r.amount, 0))}</strong>. The organizer has been notified in the dashboard.
+      </Notice>
+    );
+  }
   if (booking.status === "REFUND_DUE") {
     return (
       <Notice title="Your payment came too late" action={again}>
@@ -78,7 +86,14 @@ function Unpaid({ booking }: { booking: Booking }) {
       </Notice>
     );
   }
-  if (booking.payment?.status === "PENDING" && booking.status !== "RELEASED") {
+  if (booking.payment?.status === "PENDING" && booking.status === "RELEASED") {
+    return (
+      <Notice title="You gave up these seats" action={again}>
+        {labels} went back on sale. Your payment is still pending. If it succeeds, you will be due a full refund.
+      </Notice>
+    );
+  }
+  if (booking.payment?.status === "PENDING") {
     const isOver = Date.parse(booking.holdExpiresAt) <= now;
     return (
       <Notice title="Waiting for the payment" action={<Button asChild variant="outline"><Link href={isOver ? `/events/${booking.event.id}` : `/checkout/${booking.id}`}>{isOver ? "Choose other seats" : "Back to checkout"}</Link></Button>}>

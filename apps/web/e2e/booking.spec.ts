@@ -63,7 +63,9 @@ test("TC-21: an offline browser is correct again after reconnecting, without a r
   const eventId = await openMap(watching);
   await openMap(offline);
   await offline.evaluate(() => Object.assign(window, { notReloaded: true }));
+  test.setTimeout(90_000);
   await offline.context().setOffline(true);
+  const offlineAt = Date.now();
   await expect(offline.getByText("Reconnecting")).toBeVisible({ timeout: 20_000 });
 
   const startedAt = Date.now();
@@ -72,6 +74,8 @@ test("TC-21: an offline browser is correct again after reconnecting, without a r
   console.log(`the other browser showed the change after ${Date.now() - startedAt} ms, request included`);
   await expect(seat(offline, "M-1")).toHaveAttribute("data-state", "FREE");
 
+  // TC-21 requires a full 30 seconds offline, including missed heartbeats.
+  await offline.waitForTimeout(Math.max(0, 30_000 - (Date.now() - offlineAt)));
   await offline.context().setOffline(false);
   await expect(seat(offline, "M-1")).toHaveAttribute("data-state", "HELD", { timeout: 15_000 });
   await expect(offline.getByText("Live", { exact: true })).toBeVisible();
@@ -118,4 +122,20 @@ test("nothing scrolls sideways at 360 px", async ({ browser }) => {
   await expect(page.getByRole("heading", { name: "Revenue by day" })).toBeVisible();
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => document.documentElement.scrollWidth), "/organizer").toBe(360);
+});
+
+test("released seats stay released when a pending payment succeeds", async ({ browser }) => {
+  const page = await customer(browser);
+  const eventId = await openMap(page);
+  const id = await holdElsewhere(page, eventId, ["M-1", "M-2"]);
+  const payment = await page.request.post(`/api/bookings/${id}/payments`);
+  expect(payment.status()).toBe(201);
+  const { ref } = await payment.json();
+  expect((await release(page, id)).ok()).toBe(true);
+  await page.goto(`/bookings/${id}`);
+  await expect(page.getByText(/Your payment is still pending/)).toBeVisible();
+  const result = await page.request.post(`/api/gateway/payments/${ref}`, { data: { action: "succeed_twice" } });
+  expect(result.status()).toBe(202);
+  await expect(page.getByRole("heading", { name: "Full refund due" })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(/you were not charged/)).toHaveCount(0);
 });

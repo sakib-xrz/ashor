@@ -36,6 +36,20 @@ describe("webhooks", () => {
     expect(await db.webhookDelivery.count({ where: { eventId } })).toBe(3);
   });
 
+  test("payment after a voluntary release records one full refund and leaves the new owner alone", async () => {
+    const { venue, user, id, payment } = await heldWithPayment();
+    await http.post(`/bookings/${id}/release`).auth(user.token, { type: "bearer" }).expect(200);
+    const owner = await buy(venue, ["C-1", "C-2"]);
+    const replies = await Promise.all([webhook(payment), webhook(payment)]);
+    expect(replies.map((r) => r.body.outcome).sort()).toEqual(["DUPLICATE", "HOLD_RELEASED"]);
+    const released = await booking(user, id);
+    expect(released.status).toBe("REFUND_DUE");
+    expect(released.payment.status).toBe("REFUND_DUE");
+    expect(released.refunds).toMatchObject([{ reason: "HOLD_RELEASED", amount: payment.amountBdt * 100 }]);
+    expect(await db.outboxJob.count({ where: { bookingId: id } })).toBe(0);
+    expect((await booking(owner.user, owner.bookingId)).status).toBe("PAID");
+  });
+
   test("TC-17: a failure that arrives after the success changes nothing", async () => {
     const { user, id, payment } = await heldWithPayment();
     await webhook(payment);

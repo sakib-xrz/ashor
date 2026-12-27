@@ -137,7 +137,7 @@ function Picker({ map: latest, isLive, canBuy }: { map: SeatMap; isLive: boolean
       </p>
 
       <div className="mt-6 grid gap-x-12 gap-y-6 lg:grid-cols-[1fr_21rem]">
-        <section aria-label="Find seats" className="min-w-0">
+        <section aria-label="Find seats" className="flex min-w-0 flex-col">
           {canBuy && (
             <div className="mb-4 flex flex-wrap items-end gap-x-6 gap-y-3 border-y-2 border-foreground py-3 sm:mb-6 sm:py-4">
               <fieldset>
@@ -173,9 +173,9 @@ function Picker({ map: latest, isLive, canBuy }: { map: SeatMap; isLive: boolean
               <Button variant="outline" onClick={pickBest}>Pick the best {size === 1 ? "seat" : size}</Button>
             </div>
           )}
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 max-sm:contents">
             <div className="max-sm:order-last"><SeatLegend /></div>
-            <p role="status" className="flex items-center gap-2 font-semibold">
+            <p role="status" className="flex items-center gap-2 font-semibold max-sm:mb-3">
               <span aria-hidden className={isLive ? "size-2.5 rounded-full bg-[#157347]" : "size-2.5 border-2 border-primary"} />
               {isLive ? "Live" : "Reconnecting. Seats may be out of date."}
             </p>

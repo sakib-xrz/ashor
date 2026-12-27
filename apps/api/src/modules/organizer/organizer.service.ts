@@ -114,9 +114,9 @@ export async function searchBookings(event: { id: string; timezone: string }, fi
   const page = found.slice(0, filter.limit);
   const seats = await db.$queryRaw<{ bookingId: string; label: string; cancelled: boolean }[]>`
     SELECT bs.booking_id AS "bookingId", s.label, bs.cancelled_at IS NOT NULL AS cancelled
-    FROM booking_seats bs JOIN seats s ON s.id = bs.seat_id
+    FROM booking_seats bs JOIN seats s ON s.id = bs.seat_id JOIN seat_rows r ON r.id = s.row_id
     WHERE bs.booking_id = ANY(${page.map((b) => b.id)}::uuid[])
-    ORDER BY s.label`;
+    ORDER BY r.sort_order, s.number`;
   const seatsOf = Map.groupBy(seats, (s) => s.bookingId);
   return {
     bookings: page.map((b) => ({

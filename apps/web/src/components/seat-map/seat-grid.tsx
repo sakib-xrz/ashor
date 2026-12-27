@@ -87,7 +87,7 @@ export function SeatGrid({ sections, selected, alone, onToggle, revealSeat }: Pr
                 </p>
               )}
               <div role="group" aria-label={`Row ${row.label}, ${section.name}`} className="flex items-center gap-1.5" style={paper(sectionIndex)}>
-                <span aria-hidden className="sticky left-0 z-[1] grid h-(--seat) min-w-6 place-items-center bg-background px-1 font-bold">{row.label}</span>
+                <span aria-hidden className="sticky left-0 z-[1] grid h-(--seat) min-w-6 place-items-center bg-background px-1 font-bold shadow-[0_-6px_0_var(--background)]">{row.label}</span>
                 {row.seats.map((seat, seatIndex) => {
                   const state = selected.has(seat.id) ? "SELECTED" : seat.status;
                   const isTabStop = focus.row === rowIndex && focus.seat === seatIndex;

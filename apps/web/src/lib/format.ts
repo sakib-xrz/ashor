@@ -11,7 +11,7 @@ export function dateParts(iso: string, timeZone: string) {
     day: part({ day: "numeric" }),
     month: part({ month: "long" }),
     year: part({ year: "numeric" }),
-    time: new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso)),
+    time: new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(new Date(iso)).replace(/\s/, "\u00a0"),
   };
 }
 

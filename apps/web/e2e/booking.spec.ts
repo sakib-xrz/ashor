@@ -113,4 +113,9 @@ test("nothing scrolls sideways at 360 px", async ({ browser }) => {
     await page.waitForLoadState("networkidle");
     expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBe(360);
   }
+  await page.request.post("/api/auth/login", { data: { email: "organizer@example.com", password: "password123" } });
+  await page.goto("/organizer");
+  await expect(page.getByRole("heading", { name: "Revenue by day" })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth), "/organizer").toBe(360);
 });

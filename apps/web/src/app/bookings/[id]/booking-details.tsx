@@ -179,7 +179,7 @@ function Tickets({ booking }: { booking: Booking }) {
                   <AlertDialogHeader>
                     <AlertDialogTitle>Cancel {chosenSeats.map((s) => s.label).join(", ")}?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      You get {money(refund)} back. The seats go on sale again right away, so this cannot be undone.
+                      You get {money(refund)} back. {chosenSeats.length === 1 ? "The seat goes" : "The seats go"} on sale again right away, so this cannot be undone.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>

@@ -38,8 +38,8 @@ export function RevenueChart({ report }: { report: RevenueReport }) {
         }}
       >
         {days.map((day, i) => (
-          <div key={day.day} className="flex min-w-0 flex-1 items-end px-[8%]" onMouseEnter={() => setActive(i)} onClick={() => setActive(i)}>
-            <div className={active === i ? "w-full bg-primary" : "w-full bg-foreground"} style={{ height: day.revenue === 0 ? 0 : `max(3px, ${(day.revenue / top) * 100}%)` }} />
+          <div key={day.day} className="flex min-w-0 flex-1 items-end justify-center" onMouseEnter={() => setActive(i)} onClick={() => setActive(i)}>
+            <div className={active === i ? "w-[84%] bg-primary" : "w-[84%] bg-foreground"} style={{ height: day.revenue === 0 ? 0 : `max(3px, ${(day.revenue / top) * 100}%)` }} />
           </div>
         ))}
       </div>

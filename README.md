@@ -34,7 +34,26 @@ One command runs every acceptance test (TC-01 to TC-20, the server side of TC-21
 | Create 200,000 paid bookings (about 90 s) | `docker compose exec api node dist/bulk-bookings.js` |
 | Print the values in ANSWERS.md | `docker compose run --rm test npm run answers` |
 
-To develop without Docker images: start PostgreSQL and Redis, copy `apps/api/.env.example` to `apps/api/.env` and fill it in, then in `apps/api` run `npm ci && npm run db:deploy && npm run db:seed`, and start `npm run dev`, `npm run dev:worker`, and `npm run dev` in `apps/web`. `npm run answers` and `npm run perf` work from there too.
+## Develop locally without Docker
+
+Use Node.js 22 or later. Start PostgreSQL and Redis, then copy `apps/api/.env.example` to `apps/api/.env` and set the connection details.
+
+From the repository root, install dependencies and prepare the database.
+
+```bash
+(cd apps/api && npm ci && npm run db:deploy && npm run db:seed)
+(cd apps/web && npm ci)
+```
+
+Run each process in a separate terminal from the repository root.
+
+| Process | Command |
+| --- | --- |
+| API | `cd apps/api && npm run dev` |
+| Background worker | `cd apps/api && npm run dev:worker` |
+| Web app | `cd apps/web && npm run dev` |
+
+Run `npm run answers` and `npm run perf` from `apps/api`.
 
 To review with your own venue, copy a file in `apps/api/venues`, change it and load it. Sections, rows, prices, limits, fees, refund tiers and promotions all come from that file through the database.
 

@@ -10,7 +10,7 @@ Customers pick exact seats on a live map, hold them for 8 minutes, pay, and get 
 docker compose up
 ```
 
-Then open http://localhost:3000. Migrations and seed data load by themselves. Ports 3000 and 4000 must be free.
+Then open http://localhost:3000. Migrations and seed data load by themselves. The web app uses port 3000. The API listens on http://localhost:8000 and the live seat map connects to ws://localhost:8000/ws.
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -25,7 +25,17 @@ No `.env` is needed locally. `.env.example` lists what to set for a real deploym
 docker compose run --rm --build test
 ```
 
-One command runs every acceptance test (TC-01 to TC-20, the server side of TC-21, and the query count of TC-22) against a real PostgreSQL with parallel connections.
+This runs TC-01 through TC-20, the server side of TC-21 and the query count check for TC-22 against PostgreSQL with parallel connections.
+
+For the full suite, including the 30-second offline browser test and the 200,000-booking report benchmark, run this from the repository root with Docker Compose, Node.js 22+ and Chrome installed. It starts the local stack and adds a load-test event to the demo database.
+
+```bash
+docker compose up -d --build --wait && \
+  docker compose run --rm --build test && \
+  (cd apps/web && npm ci && npm run test:e2e) && \
+  docker compose exec -T api node dist/bulk-bookings.js && \
+  docker compose run --rm test npm run perf
+```
 
 | Also useful | Command |
 | --- | --- |
@@ -33,6 +43,18 @@ One command runs every acceptance test (TC-01 to TC-20, the server side of TC-21
 | Load a different venue | `docker compose exec api node dist/load-venue.js venues/chattogram-jazz-night.json` |
 | Create 200,000 paid bookings (about 90 s) | `docker compose exec api node dist/bulk-bookings.js` |
 | Print the values in ANSWERS.md | `docker compose run --rm test npm run answers` |
+
+## Develop with Docker
+
+From the project root, run both Compose files in this order.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+```
+
+Open http://localhost:3000. Next.js refreshes the page when you save changes in `apps/web/src`. The API and worker restart when their imported files in `apps/api/src` change. Rerun the command after changing dependencies or Prisma migrations.
+
+Both modes share PostgreSQL and Redis. Switch back to the production build with `docker compose up -d --build`. To stop development without deleting data, run `docker compose -f docker-compose.yml -f docker-compose.dev.yml down`.
 
 ## Develop locally without Docker
 
@@ -143,12 +165,12 @@ JWT in cookies. The access token lasts 15 minutes. The refresh token lasts 7 day
 - Halls above 20,000 seats are not drawn as one map.
 - `API_URL` and `NEXT_PUBLIC_WS_URL` are fixed when the web image is built. The WebSocket must be on the same site as the web app, because it uses the session cookie.
 
-## Not finished
+## Scope and unfinished work
 
-- Refunds are recorded as due. No money is sent, because the gateway is fake.
-- No waiting list and no hosted demo (both bonus).
-- No password reset or email.
+- The assessment uses a simulated gateway. Refunds are calculated and recorded for the organizer. No real money moves.
+- The optional waiting list and hosted demo are still outstanding.
+- Password resets and email delivery are outside the current scope.
 
 ## Hours spent
 
-Estimated effort across December 26–27: about 20 hours, excluding breaks.
+Estimated effort across December 26–27 was about 23 hours. I did not track the exact time.

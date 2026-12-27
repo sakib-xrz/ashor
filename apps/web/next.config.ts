@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // Every page is personal and live, so data is fetched in the browser through this same-origin
 // proxy. That keeps the session cookie first-party and needs no CORS.
-const apiUrl = process.env.API_URL ?? "http://localhost:4000";
+const apiUrl = process.env.API_URL ?? "http://localhost:8000";
 
 const nextConfig: NextConfig = {
   output: "standalone",

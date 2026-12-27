@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import type { SeatMap, SeatStatus } from "@/lib/types";
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:4000/ws";
+const SOCKET_URL = process.env.NEXT_PUBLIC_WS_URL ?? "ws://localhost:8000/ws";
 /** The server sends a heartbeat every 5 seconds. */
 const SILENCE_MS = 12_000;
 

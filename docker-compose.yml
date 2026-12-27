@@ -9,7 +9,7 @@ x-api: &api
     REDIS_URL: redis://redis:6379
     JWT_SECRET: ${JWT_SECRET:-local-only-secret-change-me-before-deploying}
     WEBHOOK_SECRET: ${WEBHOOK_SECRET:-whsec_fullstack_test}
-    WEBHOOK_URL: http://api:4000/webhooks/payment
+    WEBHOOK_URL: http://api:8000/webhooks/payment
     WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
     COOKIE_SECURE: ${COOKIE_SECURE:-false}
     GATEWAY_LATE_SECONDS: ${GATEWAY_LATE_SECONDS:-540}
@@ -31,7 +31,14 @@ services:
 
   redis:
     image: redis:7-alpine
-    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
     volumes: ["redis-data:/data"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -49,12 +56,18 @@ services:
 
   api:
     <<: *api
-    ports: ["4000:4000"]
+    ports: ["8000:8000"]
     restart: unless-stopped
     depends_on:
       setup: { condition: service_completed_successfully }
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/ready').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8000/ready').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -67,11 +80,12 @@ services:
       api: { condition: service_healthy }
 
   web:
+    image: ashor-web
     build:
       context: ./apps/web
       args:
-        API_URL: http://api:4000
-        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:4000/ws}
+        API_URL: http://api:8000
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000/ws}
     ports: ["3000:3000"]
     restart: unless-stopped
     depends_on:
@@ -79,6 +93,7 @@ services:
 
   # All acceptance tests on a real PostgreSQL: docker compose run --rm --build test
   test:
+    image: ashor-test
     build: { context: ./apps/api, target: build }
     profiles: ["test"]
     command: ["npm", "test"]

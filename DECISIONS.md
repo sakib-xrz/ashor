@@ -38,7 +38,7 @@ Every booking starts in `HELD` and can move to `PAID`, `EXPIRED` or `RELEASED`. 
 
 ### D5. The seat map design
 
-I kept the stage at the top and displayed seats in rows so customers can understand their position before booking. Each section has its own colour and price, with a legend for seat availability. On mobile, the map scrolls horizontally while row labels remain visible and the booking summary stays at the bottom. Customers can also navigate with the keyboard or use the best-seat suggestion, which considers distance from the stage, proximity to the centre and whether the selection leaves a single seat behind. The server validates the final selection before creating a hold.
+I kept the stage at the top and displayed seats in rows so customers can understand their position before booking. The first mobile layout put the seat legend and live status above the map. I moved the legend below the seats on small screens to show more rows immediately while keeping the connection status visible. On mobile, the map scrolls horizontally while row labels remain visible and the booking summary stays at the bottom. Customers can also navigate with the keyboard or use the best-seat suggestion, which considers distance from the stage, proximity to the centre and whether the selection leaves a single seat behind. The server validates the final selection before creating a hold.
 
 ![Seat map on a phone](docs/seat-map-mobile.png)
 ![Seat map on a desktop](docs/seat-map-desktop.png)

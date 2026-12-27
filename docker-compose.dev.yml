@@ -1,0 +1,42 @@
+# Run with docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d
+x-api-dev: &api-dev
+  image: ashor-api-dev
+  pull_policy: build
+  build:
+    target: development
+  volumes:
+    - ./apps/api/src:/app/src
+    - ./apps/api/prisma:/app/prisma:ro
+    - ./apps/api/venues:/app/venues:ro
+    # Keep generated Prisma files separate from the host and share them with the worker.
+    - prisma-dev:/app/src/generated
+
+services:
+  setup:
+    <<: *api-dev
+    command: ["sh", "-c", "npm run db:generate && npm run db:deploy && npm run db:seed"]
+
+  api:
+    <<: *api-dev
+    command: ["npm", "run", "dev"]
+
+  worker:
+    <<: *api-dev
+    command: ["npm", "run", "dev:worker"]
+
+  web:
+    image: ashor-web-dev
+    pull_policy: build
+    build:
+      target: development
+    environment:
+      API_URL: http://api:8000
+      NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:-ws://localhost:8000/ws}
+      NEXT_TELEMETRY_DISABLED: "1"
+    command: ["npm", "run", "dev", "--", "--hostname", "0.0.0.0"]
+    volumes:
+      - ./apps/web/src:/app/src:ro
+      - ./apps/web/next.config.ts:/app/next.config.ts:ro
+
+volumes:
+  prisma-dev:

@@ -1,0 +1,199 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Ashor looks like printed tickets: pale green ticket paper, blue-black ink, a magenta stamp,
+ * and one coloured paper per section. One type family, used from condensed to wide.
+ */
+@theme inline {
+  --font-sans: "Anek Latin Variable", "Anek Bangla Variable", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-marigold: var(--marigold);
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+}
+
+:root {
+  --background: #d9eadf;
+  --foreground: #0f2747;
+  --card: #fbfdf9;
+  --card-foreground: #0f2747;
+  --popover: #fbfdf9;
+  --popover-foreground: #0f2747;
+  --primary: #b80f4c;
+  --primary-foreground: #ffffff;
+  --secondary: #c3dccd;
+  --secondary-foreground: #0f2747;
+  --muted: #cbe1d3;
+  --muted-foreground: #3b5371;
+  --accent: #c3dccd;
+  --accent-foreground: #0f2747;
+  --destructive: #a3200d;
+  --border: #0f274733;
+  --input: #0f274788;
+  --ring: #0f2747;
+  --marigold: #ffb81c;
+  --paper-1: #f5bccb;
+  --paper-2: #f7dc7c;
+  --paper-3: #b5d3f2;
+  --paper-4: #f6c39a;
+  --paper-5: #d3c3ee;
+  --paper-6: #b9e0a5;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+  h1 {
+    font-size: clamp(2.25rem, 1.5rem + 3.6vw, 4.25rem);
+    line-height: 0.95;
+    font-weight: 800;
+    font-stretch: 75%;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 1.625rem;
+    line-height: 1.1;
+    font-weight: 700;
+    font-stretch: 80%;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* A ticket has a body and a stub. The notches sit on the tear line between them. */
+  .ticket {
+    --notch: 11px;
+    filter: drop-shadow(0 1px 0 #0f274740);
+  }
+  .ticket > * {
+    background: var(--paper, var(--card));
+    padding: 1.25rem;
+  }
+  .ticket > * + * {
+    border-top: 2px dashed #0f274766;
+  }
+  .ticket > :first-child:not(:only-child) {
+    mask: radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+  .ticket > * + * {
+    mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  }
+  @media (min-width: 48rem) {
+    .ticket-wide {
+      display: grid;
+      grid-template-columns: 1fr minmax(13rem, 17rem);
+    }
+    .ticket-wide > * + * {
+      border-top: 0;
+      border-left: 2px dashed #0f274766;
+      mask: radial-gradient(circle var(--notch) at 0 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat,
+        radial-gradient(circle var(--notch) at 0 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat;
+    }
+    .ticket-wide > :first-child:not(:only-child) {
+      mask: radial-gradient(circle var(--notch) at 100% 0, #0000 98%, #000) 0 0 / 100% 51% no-repeat,
+        radial-gradient(circle var(--notch) at 100% 100%, #0000 98%, #000) 0 100% / 100% 51% no-repeat;
+    }
+  }
+
+  /* Seat states differ in shape and mark, not only in colour. */
+  .seat {
+    display: grid;
+    place-items: center;
+    width: var(--seat);
+    height: var(--seat);
+    flex: none;
+    border: 1.5px solid var(--foreground);
+    border-radius: 5px 5px 9px 9px;
+    background: var(--paper);
+    color: var(--foreground);
+    font-size: calc(var(--seat) * 0.4);
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.seat[data-state="FREE"]:hover {
+    background: var(--marigold);
+  }
+  .seat[data-state="SELECTED"] {
+    background: var(--marigold);
+    border-width: 3px;
+    font-weight: 800;
+    font-size: calc(var(--seat) * 0.46);
+  }
+  .seat[data-state="HELD"] {
+    cursor: not-allowed;
+    border-style: dashed;
+    background: repeating-linear-gradient(-45deg, #0f274740 0 2px, transparent 2px 7px);
+  }
+  .seat[data-state="SOLD"] {
+    cursor: not-allowed;
+    border-color: transparent;
+    background: #0f274717;
+  }
+  .seat[data-alone="true"] {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .seat:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+    z-index: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@utility page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}

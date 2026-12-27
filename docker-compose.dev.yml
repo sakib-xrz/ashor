@@ -12,6 +12,9 @@ x-api-dev: &api-dev
     - prisma-dev:/app/src/generated
 
 services:
+  db:
+    ports: ["127.0.0.1:5432:5432"]
+
   setup:
     <<: *api-dev
     command: ["sh", "-c", "npm run db:generate && npm run db:deploy && npm run db:seed"]

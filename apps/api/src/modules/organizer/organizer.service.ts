@@ -70,7 +70,6 @@ export async function salesBySection(eventId: string, { from, to }: DateRange) {
 export interface BookingFilter extends DateRange {
   email?: string | undefined;
   status?: "PAID" | "CANCELLED" | undefined;
-  minSeats?: number | undefined;
   cursor?: string | undefined;
   limit: number;
 }
@@ -90,10 +89,12 @@ function decodeCursor(cursor: string): { paidAt: string; id: string } {
  * Keyset pagination: each page starts right after the last row of the previous one, so page 5,000
  * costs the same as page 1. Two queries, however many rows are on the page.
  */
-export async function searchBookings(eventId: string, filter: BookingFilter) {
+export async function searchBookings(event: { id: string; timezone: string }, filter: BookingFilter) {
   const where = [
-    Prisma.sql`event_id = ${eventId}::uuid`,
-    Prisma.sql`paid_on BETWEEN ${filter.from}::date AND ${filter.to}::date`,
+    Prisma.sql`event_id = ${event.id}::uuid`,
+    // Whole business days, written as instants so the index on paid_at serves both filter and order.
+    Prisma.sql`paid_at >= ${filter.from}::date::timestamp AT TIME ZONE ${event.timezone}::text`,
+    Prisma.sql`paid_at < (${filter.to}::date + 1)::timestamp AT TIME ZONE ${event.timezone}::text`,
   ];
   if (filter.status) where.push(Prisma.sql`status = ${filter.status}::"BookingStatus"`);
   if (filter.email) {

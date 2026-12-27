@@ -115,11 +115,9 @@ export async function setCoupon(bookingId: string, couponCode: string | null): P
     }
     const open = await tx.payment.count({ where: { bookingId, status: { notIn: ["FAILED"] } } });
     if (open > 0) throw new AppError(409, "PAYMENT_STARTED", "The coupon cannot change after payment has started.");
-    const [promotions, rows, sections] = await Promise.all([
-      tx.promotion.findMany({ where: { eventId: booking.eventId } }),
-      tx.seatRow.findMany({ where: { id: { in: booking.seats.map((s) => s.seat.rowId) } } }),
-      tx.section.findMany({ where: { eventId: booking.eventId } }),
-    ]);
+    const promotions = await tx.promotion.findMany({ where: { eventId: booking.eventId } });
+    const rows = await tx.seatRow.findMany({ where: { id: { in: booking.seats.map((s) => s.seat.rowId) } } });
+    const sections = await tx.section.findMany({ where: { eventId: booking.eventId } });
     const seats = booking.seats.map((s) => ({
       id: s.seatId,
       section: sections.find((x) => x.id === s.sectionId)!.name,

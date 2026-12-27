@@ -3,18 +3,18 @@ import * as reports from "./organizer.service.ts";
 import { parseEventId } from "../events/events.validation.ts";
 import { bookingFilters, dateRange } from "./organizer.validation.ts";
 
-const ownEvent = async (req: Request): Promise<string> => (await reports.requireOwnEvent(parseEventId(req.params.id), req.user!.id)).id;
+const ownEvent = (req: Request) => reports.requireOwnEvent(parseEventId(req.params.id), req.user!.id);
 
 export const listEvents: RequestHandler = async (req, res) => {
   res.json({ events: await reports.listOwnEvents(req.user!.id) });
 };
 
 export const revenue: RequestHandler = async (req, res) => {
-  res.json(await reports.revenueByDay(await ownEvent(req), dateRange.parse(req.query)));
+  res.json(await reports.revenueByDay((await ownEvent(req)).id, dateRange.parse(req.query)));
 };
 
 export const sections: RequestHandler = async (req, res) => {
-  res.json({ sections: await reports.salesBySection(await ownEvent(req), dateRange.parse(req.query)) });
+  res.json({ sections: await reports.salesBySection((await ownEvent(req)).id, dateRange.parse(req.query)) });
 };
 
 export const bookings: RequestHandler = async (req, res) => {
@@ -23,5 +23,5 @@ export const bookings: RequestHandler = async (req, res) => {
 };
 
 export const problems: RequestHandler = async (req, res) => {
-  res.json({ payments: await reports.paymentProblems(await ownEvent(req)) });
+  res.json({ payments: await reports.paymentProblems((await ownEvent(req)).id) });
 };

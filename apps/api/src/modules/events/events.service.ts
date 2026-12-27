@@ -1,9 +1,11 @@
 import { now } from "../../lib/clock.ts";
 import { db } from "../../lib/db.ts";
-import { notFound } from "../../lib/errors.ts";
+import { AppError, notFound } from "../../lib/errors.ts";
 import type { SeatStatus } from "../../lib/live.ts";
 import type { SessionUser } from "../auth/auth.service.ts";
 import { isTaken, seatsWithOwners } from "../seats/seat-store.ts";
+
+const MAX_MAP_SEATS = 20_000;
 
 export async function listEvents() {
   return db.event.findMany({
@@ -39,6 +41,10 @@ export async function getSeatMap(eventId: string) {
         include: { sections: { orderBy: { sortOrder: "asc" } }, promotions: { orderBy: { priority: "asc" } } },
       });
       if (!event) throw notFound("Event");
+      // Bigger halls would need the map split by section; refusing is better than freezing the browser.
+      if (event.sections.reduce((sum, s) => sum + s.capacity, 0) > MAX_MAP_SEATS) {
+        throw new AppError(422, "MAP_TOO_LARGE", "This hall is too large to show as one seat map.");
+      }
       const at = now();
       const seats = await seatsWithOwners(tx, { eventId });
       const sections = event.sections.map((section) => ({
